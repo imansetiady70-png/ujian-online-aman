@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Ujian Anti-Curang</title>
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: sans-serif; background: #f0f2f5; }
+        #header { height: 50px; background: #1a73e8; color: white; display: flex; align-items: center; padding: 0 20px; justify-content: space-between; font-weight: bold; }
+        #container { height: calc(100% - 50px); width: 100%; }
+        iframe { width: 100%; height: 100%; border: none; }
+        
+        /* Overlay untuk blokir */
+        #blocker { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); color: white; z-index: 9999; 
+            text-align: center; padding-top: 20%; 
+        }
+        .warning-btn { background: #ff4444; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="header">
+    <span>Ujian Sedang Berlangsung</span>
+    <span id="status">Pelanggaran: 0/3</span>
+</div>
+
+<div id="container">
+    <iframe id="examFrame" src="https://docs.google.com/forms/d/e/1FAIpQLSf6-XXXXXXXXX/viewform?embedded=true"></iframe>
+</div>
+
+<div id="blocker">
+    <h1 id="msgTitle">PERINGATAN!</h1>
+    <p id="msgText">Jangan meninggalkan halaman ujian!</p>
+    <button class="warning-btn" onclick="resumeExam()">Saya Mengerti, Kembali ke Ujian</button>
+</div>
+
+<script>
+    let violations = 0;
+    const maxViolations = 3;
+    const blocker = document.getElementById('blocker');
+    const msgTitle = document.getElementById('msgTitle');
+    const msgText = document.getElementById('msgText');
+    const statusText = document.getElementById('status');
+    const iframe = document.getElementById('examFrame');
+
+    // Deteksi pindah tab atau aplikasi (Visibility API)
+    document.addEventListener("visibilitychange", function() {
+        if (document.hidden) {
+            handleViolation();
+        }
+    });
+
+    // Deteksi jika kursor keluar dari jendela browser
+    window.onblur = function() {
+        handleViolation();
+    };
+
+    function handleViolation() {
+        violations++;
+        statusText.innerText = `Pelanggaran: ${violations}/${maxViolations}`;
+        
+        if (violations >= maxViolations) {
+            // Blokir total
+            blocker.style.display = "block";
+            msgTitle.innerText = "AKSES DIBLOKIR";
+            msgText.innerText = "Kamu telah keluar dari ujian sebanyak 3 kali. Waktu habis!";
+            document.querySelector('.warning-btn').style.display = "none";
+            iframe.src = "about:blank"; // Hapus form
+        } else {
+            // Peringatan biasa
+            blocker.style.display = "block";
+            msgText.innerText = `Jangan pindah tab! Ini peringatan ke-${violations}.`;
+        }
+    }
+
+    function resumeExam() {
+        blocker.style.display = "none";
+        // Minta fullscreen otomatis saat kembali
+        document.documentElement.requestFullscreen().catch(() => {});
+    }
+
+    // Mencegah klik kanan
+    document.addEventListener('contextmenu', event => event.preventDefault());
+</script>
+
+</body>
+</html>
